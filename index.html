@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Numerical Methods Examination</title>
+    <style>
+        :root {
+            --primary-color: #002d62;
+            --secondary-color: #fff200;
+            --text-color: #333;
+            --bg-color: #f4f6f9;
+            --card-bg: #ffffff;
+        }
+        
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .quiz-container {
+            width: 100%;
+            max-width: 650px;
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            padding: 20px;
+            border-top: 8px solid var(--primary-color);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .header h1 {
+            font-size: 1.2rem;
+            color: var(--primary-color);
+        }
+
+        .progress {
+            font-size: 0.9rem;
+            font-weight: bold;
+            background: #e1e7ff;
+            padding: 4px 10px;
+            border-radius: 20px;
+            color: var(--primary-color);
+        }
+
+        .question {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .options-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            width: 100%;
+            text-align: left;
+            padding: 12px 15px;
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+        }
+
+        .option-btn:hover:not([disabled]) {
+            background: #eef2f7;
+            border-color: #cbd5e1;
+        }
+
+        .nav-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: background 0.2s;
+        }
+
+        .btn-prev { background: #6c757d; color: white; }
+        .btn-prev:hover:not([disabled]) { background: #5a6268; }
+        .btn-hint { background: #ffc107; color: #212529; }
+        .btn-hint:hover { background: #e0a800; }
+        .btn-next { background: #007bff; color: white; }
+        .btn-next:hover:not([disabled]) { background: #0069d9; }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .panel {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+            font-size: 0.9rem;
+        }
+
+        .hint-panel {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            color: #856404;
+        }
+
+        .feedback-panel {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            text-align: center;
+        }
+
+        .feedback-text {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .feedback-img {
+            max-width: 100%;
+            height: auto;
+            max-height: 200px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+
+        .explanations {
+            text-align: left;
+            margin-top: 15px;
+            border-top: 1px solid #dee2e6;
+            padding-top: 10px;
+        }
+
+        .explanations div {
+            margin-bottom: 8px;
+        }
+
+        /* Mobile Adjustments */
+        @media (max-width: 480px) {
+            body { padding: 5px; }
+            .quiz-container { padding: 15px; border-radius: 8px; }
+            .header h1 { font-size: 1rem; }
+            .question { font-size: 1rem; }
+            .option-btn { font-size: 0.88rem; padding: 10px; }
+            .nav-actions { flex-wrap: wrap; }
+            .btn { flex: 1 1 40%; text-align: center; padding: 12px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <div class="header">
+        <h1>Numerical Methods Exam</h1>
+        <span class="progress" id="progress-text">1 / 35</span>
+    </div>
+
+    <div class="question" id="question-text">Loading Question...</div>
+
+    <div id="options-container">
+        </div>
+
+    <div class="nav-actions">
+        <button class="btn btn-prev" id="btn-prev" onclick="navigate(-1)" disabled>Previous</button>
+        <button class="btn btn-hint" id="btn-hint" onclick="toggleHint()">Hint</button>
+        <button class="btn btn-next" id="btn-next" onclick="navigate(1)" disabled>Next</button>
+    </div>
+
+    <div class="panel hint-panel" id="hint-panel"></div>
+    
+    <div class="panel feedback-panel" id="feedback-panel">
+        <div class="feedback-text" id="feedback-title"></div>
+        <img src="" alt="Feedback Graphic" class="feedback-img" id="feedback-img">
+        <div class="explanations" id="explanations-container"></div>
+    </div>
+</div>
+
+<script>
+const quizData = [
+    {
+        q: "What branch of applied mathematics studies methods and algorithms to find approximate solutions of equations when exact analytical solutions cannot be determined?",
+        options: [
+            "Discrete Mathematics",
+            "Numerical Methods",
+            "Abstract Algebra",
+            "Linear Topology"
+        ],
+        answer: 1,
+        hint: "It constructs successive approximations that converge to exact solutions.",
+        expl: [
+            "Discrete Mathematics deals with distinct and separated values.",
+            "Correct! Numerical Methods constructs algorithms to discover approximate numerical values where exact analytical ones are unreachable.",
+            "Abstract Algebra concerns algebraic structures like groups, rings, and fields.",
+            "Linear Topology focuses on properties of geometric figures invariant under continuous transformations."
+        ]
+    },
+    {
+        q: "Numerical methods reduce higher mathematical procedures down to which fundamental operations?",
+        options: [
+            "Matrix transformations only",
+            "Basic arithmetic operations",
+            "Calculus-based derivations",
+            "Trigonometric substitutions"
+        ],
+        answer: 1,
+        hint: "Think about basic calculators and simple computer math.",
+        expl: [
+            "Matrix operations are used, but they are broken down even further.",
+            "Correct! Handout 1 states that numerical methods provide a vehicle to reinforce math understanding by reducing higher mathematics to basic arithmetic operations.",
+            "Calculus-based methods are what numerical approaches try to bypass or approximate.",
+            "Trigonometric conversions are part of higher mathematics, not the final reduced arithmetic state."
+        ]
+    },
+    {
+        q: "Which mathematical subject area is specifically valuable in engineering design contexts where a variable or parameter must satisfy a single non-linear equation?",
+        options: [
+            "Systems of Linear Algebraic Equations",
+            "Optimization",
+            "Roots of Equations",
+            "Curve Fitting"
+        ],
+        answer: 2,
+        hint: "It corresponds to finding the value where f(x) = 0.",
+        expl: [
+            "Systems of Linear Algebraic Equations seek a set of values simultaneously satisfying multiple linear relations.",
+            "Optimization focuses on finding local maxima or minima under constraints.",
+            "Correct! Roots of Equations are concerned with the value of a single variable that satisfies a single non-linear equation.",
+            "Curve Fitting handles representing general trends or intermediate data points using regression or interpolation."
+        ]
+    },
+    {
+        q: "Which problem area involves computing a set of values that simultaneously satisfy a collection of interconnected elements like electric circuits or fluid networks?",
+        options: [
+            "Systems of Linear Algebraic Equations",
+            "Ordinary Differential Equations",
+            "Partial Differential Equations",
+            "Integration"
+        ],
+        answer: 0,
+        hint: "These equations arise when modeling large structural networks simultaneously.",
+        expl: [
+            "Correct! A set of linear algebraic equations matches modeling large systems of interconnected elements like structures and circuits simultaneously.",
+            "ODEs describe physical systems evolving over a single rate of change.",
+            "PDEs optimize physical properties across two or more independent variables.",
+            "Integration determines the total area under a curve."
+        ]
+    },
+    {
+        q: "What subcategory of Curve Fitting is employed when there is a significant degree of error associated with experimental data points to derive a single general trend?",
+        options: [
+            "Interpolation",
+            "Extrapolation",
+            "Regression",
+            "Bisection"
+        ],
+        answer: 2,
+        hint: "The strategy avoids matching individual points exactly to represent an overall pattern.",
+        expl: [
+            "Interpolation fits a curve directly through relatively error-free data points.",
+            "Extrapolation estimates values outside the known data range.",
+            "Correct! Regression derives a single curve that represents the general trend without necessarily matching any individual point.",
+            "Bisection is an iterative root-finding method, not a curve-fitting method."
+        ]
+    },
+    {
+        q: "What technique is used when the objective is to determine intermediate values between relatively error-free tabulated data points by fitting a curve directly through them?",
+        options: [
+            "Regression",
+            "Interpolation",
+            "LU Decomposition",
+            "Optimization"
+        ],
+        answer: 1,
+        hint: "This strategy passes directly through the given safe coordinates.",
+        expl: [
+            "Regression accommodates noisy data by avoiding individual exact coordinates.",
+            "Correct! Interpolation is used to predict intermediate values by passing directly through error-free data points.",
+            "LU Decomposition factors matrices to solve linear systems.",
+            "Optimization detects structural maxima or minima."
+        ]
+    },
+    {
+        q: "Why are Ordinary Differential Equations (ODEs) of great significance in engineering practice?",
+        options: [
+            "They evaluate stable static geometric shapes without rates of change.",
+            "Many physical laws are couched in terms of the rate of change of a quantity.",
+            "They solve algebraic equations without variables.",
+            "They only handle exact discrete geometric counts."
+        ],
+        answer: 1,
+        hint: "Many core formulas use velocity or load variations matching explicit calculation dependencies.",
+        expl: [
+            "ODEs specifically depend heavily on active, operational rates of change.",
+            "Correct! Handout 1 highlights that physical laws are natively framed around dynamic rates of change rather than baseline magnitudes.",
+            "ODEs are calculus equations based entirely on functional derivatives.",
+            "Discrete counting belongs to exact sets or algebra, not differential dynamics."
+        ]
+    },
+    {
+        q: "Which numerical methods for solving Partial Differential Equations (PDEs) approximate the solution in a pointwise fashion?",
+        options: [
+            "Finite-element methods",
+            "Finite-difference methods",
+            "Crout's methods",
+            "Jacobi methods"
+        ],
+        answer: 1,
+        hint: "It contrasts with the piecewise approach.",
+        expl: [
+            "Finite-element methods apply a piecewise structural architecture.",
+            "Correct! Handout 1 details that finite-difference methods approximate the solution to PDEs in a pointwise fashion.",
+            "Crout's method is used to decompose matrices for linear algebraic operations.",
+            "The Jacobi method is an iterative routine for solving matrix systems."
+        ]
+    },
+    {
+        q: "What is the primary definition of 'Precision' in scientific measurement?",
+        options: [
+            "How closely a computed value agrees with the absolute true value.",
+            "How closely individual computed or measured values agree with each other.",
+            "The complete omission of round-off limitations.",
+            "The mathematical error introduced by modeling assumptions."
+        ],
+        answer: 1,
+        hint: "It is closely linked with the concept of reproducibility.",
+        expl: [
+            "Agreement with the actual true standard value constitutes Accuracy.",
+            "Correct! Precision describes how tightly clustered or reproducible repetitive calculations or measurements are.",
+            "Precision does not erase hardware limits; numbers can be precisely wrong.",
+            "Model configuration anomalies describe formulation errors."
+        ]
+    },
+    {
+        q: "What error type results when continuous exact mathematical procedures are replaced by truncated or finite processes?",
+        options: [
+            "Round-off Errors",
+            "Truncation Errors",
+            "Blunder or Gross Errors",
+            "Formulation Errors"
+        ],
+        answer: 1,
+        hint: "This occurs when an infinite series (like Maclaurin) is cut short after a few terms.",
+        expl: [
+            "Round-off errors stem from limited significant figure storage capabilities.",
+            "Correct! Truncation errors arise from replacing an infinite mathematical operation with a finite approximation.",
+            "Gross errors are human or mechanical blunders.",
+            "Formulation errors result from using an incomplete mathematical model."
+        ]
+    },
+    {
+        q: "What formula correctly defines the True Error (numerical error)?",
+        options: [
+            "True Error = True Value / Approximation",
+            "True Error = Current Approximation - Previous Approximation",
+            "True Error = True Value - Approximation",
+            "True Error = (True Value + Approximation) * 100%"
+        ],
+        answer: 2,
+        hint: "It is the direct rearrangement of: True Value = Approximation + True Error.",
+        expl: [
+            "Dividing numbers produces an error ratio, not the baseline absolute value.",
+            "This specifies the definition for Approximate Error.",
+            "Correct! True Error (Et) is exactly the difference: True Value - Approximation.",
+            "Adding components together does not evaluate calculation deviations."
+        ]
+    },
+    {
+        q: "What formula expresses the True Percent Relative Error (epsilon_t)?",
+        options: [
+            "epsilon_t = (Approximate Error / Current Approximation) * 100%",
+            "epsilon_t = (True Error / True Value) * 100%",
+            "epsilon_t = Current Approximation - Previous Approximation",
+            "epsilon_t = (True Value / True Error) * 100%"
+        ],
+        answer: 1,
+        hint: "It normalizes the absolute true error to the actual true value, converted to a percentage.",
+        expl: [
+            "This defines the Relative Approximate Error instead.",
+            "Correct! True percent relative error normalizes true error against the true value, scaled by 100%.",
+            "This yields the raw un-normalized approximate error.",
+            "Inverting the fraction calculates an incorrect ratio."
+        ]
+    },
+    {
+        q: "When real-world engineering problems prevent knowing the true answer ahead of time, what baseline value is used to normalize the error?",
+        options: [
+            "The True Value",
+            "The Current Approximation itself",
+            "The Initial Guess only",
+            "The Mathematical Model Error"
+        ],
+        answer: 1,
+        hint: "Look at the formula for Relative Approximate Error (epsilon_a).",
+        expl: [
+            "True values are completely unavailable in these real-world scenarios.",
+            "Correct! When true values are unknown, we normalize using the best available estimate—the current approximation.",
+            "Relying solely on the original initial guess ignores iteration progress.",
+            "Model error is an unquantified mismatch factor."
+        ]
+    },
+    {
+        q: "How is Approximate Error computed between steps in iterative calculations?",
+        options: [
+            "True Value - Current Approximation",
+            "Current Approximation - Previous Approximation",
+            "Present Approximation + True Error",
+            "Bias + Exponent"
+        ],
+        answer: 1,
+        hint: "It measures the drift or change between your current step and the one right before it.",
+        expl: [
+            "This computes the true error, not the step-wise change.",
+            "Correct! Approximate Error is explicitly defined as: Current Approximation - Previous Approximation.",
+            "This represents an invalid error summation mixture.",
+            "Bias parameters are applied during floating-point conversions."
+        ]
+    },
+    {
+        q: "What category of numbers possesses no structural uncertainty and holds infinitely precise values?",
+        options: [
+            "Inexact Numbers",
+            "Floating-point Numbers",
+            "Exact Numbers",
+            "Transcendental Numbers"
+        ],
+        answer: 2,
+        hint: "Examples include defined items (12 eggs in a dozen) or clean direct counts (23 students).",
+        expl: [
+            "Inexact numbers possess an active, unavoidable layer of real-world measurement uncertainty.",
+            "Floating-point numbers are computer approximations bounded by significant figures.",
+            "Correct! Exact numbers carry zero uncertainty and are infinitely precise (e.g., counting elements or definitions).",
+            "Transcendental numbers like pi or e are irrational and require truncation in practice."
+        ]
+    },
+    {
+        q: "According to the rules for significant figures, what is the role of zeros at the beginning of a number (e.g., 0.0005)?",
+        options: [
+            "They are always considered significant.",
+            "They are not significant; they act only to locate the decimal point.",
+            "They indicate absolute instrument precision.",
+            "They are only significant if followed by an odd integer."
+        ],
+        answer: 1,
+        hint: "Think about why 0.0005 has only 1 significant figure.",
+        expl: [
+            "Leading zeros are never counted as significant parts of a value.",
+            "Correct! Leading zeros serve purely as placeholders to locate the decimal position.",
+            "Placeholders do not represent precision levels of the underlying measurement.",
+            "Parity conditions (odd/even) do not affect significant figure validation rules."
+        ]
+    },
+    {
+        q: "What is the rule for significant figures when performing addition or subtraction?",
+        options: [
+            "The result must have the same total number of significant figures as the smallest number.",
+            "The result should have the same number of decimal places as the least number of decimal places in any number involved.",
+            "The result must always keep 5 decimal places.",
+            "Decimal positions are completely ignored."
+        ],
+        answer: 1,
+        hint: "Think about adding 40.55 and 3.1. The limit is determined by the decimal places.",
+        expl: [
+            "Matching total significant counts applies to multiplication and division.",
+            "Correct! Linear addition and subtraction align by position, restricted by the least number of decimal places involved.",
+            "Fixing 5 decimal slots artificially distorts calculation precision standards.",
+            "Decimal positions are the foundational guiding rule for addition and subtraction operations."
+        ]
+    },
+    {
+        q: "What is the rule for significant figures when performing multiplication or division?",
+        options: [
+            "The result should have as many significant figures as the number involved which has the least number of significant figures.",
+            "The result must track the maximum decimal positions of the components.",
+            "The result is always limited to two significant digits.",
+            "The trailing zeros are dropped without evaluation."
+        ],
+        answer: 0,
+        hint: "If you multiply a number with 3 significant figures by one with 2, your answer is limited by the weaker link.",
+        expl: [
+            "Correct! For multiplication and division, the output matches the total significant figure count of the least precise component.",
+            "Decimal count matching belongs specifically to addition/subtraction setups.",
+            "Imposing an arbitrary limit of two digits is incorrect.",
+            "Trailing zeros are crucial for determining precision and cannot be discarded without evaluation."
+        ]
+    },
+    {
+        q: "What is a Maclaurin series expansion in relation to a Taylor series?",
+        options: [
+            "It is a Taylor series evaluated specifically at a = 1.",
+            "It is a Taylor series evaluated specifically at a = 0.",
+            "It is a divergent series tracking infinite model errors.",
+            "It is a matrix system that avoids differentiation entirely."
+        ],
+        answer: 1,
+        hint: "It represents a Taylor series expansion centered right at the origin.",
+        expl: [
+            "Centering at a = 1 is a standard localized Taylor series, not a Maclaurin series.",
+            "Correct! The Maclaurin series is defined as a Taylor series expansion centered specifically at a = 0.",
+            "Maclaurin expansions are constructed to converge toward the target function.",
+            "Maclaurin series are built entirely on infinite sequences of functional derivatives."
+        ]
+    },
+    {
+        q: "What are the core components contained in a floating-point number representation?",
+        options: [
+            "A determinant, an inverse, and a scalar",
+            "A significand (fraction), a base (radix), and an exponent",
+            "An upper triangle, a lower triangle, and a diagonal",
+            "A root, a chord, and a tangent midpoint"
+        ],
+        answer: 1,
+        hint: "Think of scientific notation formatting like F * r^E.",
+        expl: [
+            "These elements belong to standard linear algebraic matrix controls.",
+            "Correct! Floating-point numbers are constructed from a significand/mantissa (F), radix/base (r), and exponent (E).",
+            "Triangles and diagonals are components of matrix factorization models.",
+            "Roots and chords are terms used in geometric root-finding methods."
+        ]
+    },
+    {
+        q: "In the IEEE-754 32-bit Single-Precision Floating-Point standard, how are the 32 bits divided among fields?",
+        options: [
+            "1 sign bit, 8 exponent bits, 23 fraction bits",
+            "1 sign bit, 11 exponent bits, 52 fraction bits",
+            "2 sign bits, 6 exponent bits, 24 fraction bits",
+            "8 sign bits, 8 exponent bits, 16 fraction bits"
+        ],
+        answer: 0,
+        hint: "The exponent uses 8 bits, leaving the remainder of the 32 bits for the fraction.",
+        expl: [
+            "Correct! Single-precision allocates exactly 1 bit for the sign, 8 bits for the exponent, and 23 bits for the fraction/mantissa.",
+            "This layout represents the 64-bit double-precision floating-point scheme.",
+            "Standard single-precision uses only a single bit to determine positive or negative status.",
+            "Allocating 8 bits for a sign is an invalid architecture design."
+        ]
+    },
+    {
+        q: "In the IEEE-754 64-bit Double-Precision Floating-Point standard, how many bits represent the exponent (E) and fraction (F)?",
+        options: [
+            "8 bits for exponent, 23 bits for fraction",
+            "11 bits for exponent, 52 bits for fraction",
+            "4 bits for exponent, 27 bits for fraction",
+            "16 bits for exponent, 48 bits for fraction"
+        ],
+        answer: 1,
+        hint: "The most significant bit is the sign bit, and the remaining 63 bits are split between E and F.",
+        expl: [
+            "This defines the 32-bit single-precision configuration.",
+            "Correct! 64-bit double-precision allocates 11 bits to the exponent field and 52 bits to the fraction field.",
+            "4 exponent bits would provide too narrow of a dynamic range for double-precision.",
+            "16 exponent bits is not the standard allocation for 64-bit systems."
+        ]
+    },
+    {
+        q: "What is the formula to calculate the exponent bias value where 'k' represents the number of bits in the exponent field?",
+        options: [
+            "Bias = 2^k - 1",
+            "Bias = 2^(k-1) - 1",
+            "Bias = 2^(k+1) + 1",
+            "Bias = 2^k + 1"
+        ],
+        answer: 1,
+        hint: "For single-precision (k=8), this formula yields the standard bias value of 127.",
+        expl: [
+            "This would yield a bias of 255 for 8 bits, which is incorrect.",
+            "Correct! The universal bias calculation rule for floating-point fields is explicitly 2^(k-1) - 1.",
+            "Adding values to the exponent shifts the bias in the wrong direction.",
+            "This does not align with floating-point biasing standards."
+        ]
+    },
+    {
+        q: "What is the bias value used in the IEEE-754 32-bit single-precision system?",
+        options: [
+            "3",
+            "15",
+            "127",
+            "1023"
+        ],
+        answer: 2,
+        hint: "Calculate 2^(k-1) - 1 where k = 8.",
+        expl: [
+            "3 is the bias value for the basic sample 8-bit format mentioned in the handouts.",
+            "15 is the bias value for a 5-bit exponent field.",
+            "Correct! For single-precision (k=8), the bias is 2^(8-1) - 1 = 127.",
+            "1023 is the bias value used in 64-bit double-precision configurations."
+        ]
+    },
+    {
+        q: "When a linear system of equations has no solution, what is the geometric relationship between the lines and how is the system classified?",
+        options: [
+            "The lines intersect at a right angle; consistent system.",
+            "The lines are parallel; inconsistent system.",
+            "The lines lie directly on top of each other; dependent system.",
+            "The lines form a circle; transcendental system."
+        ],
+        answer: 1,
+        hint: "Think about lines that never meet or share any points in common.",
+        expl: [
+            "Intersecting lines yield exactly one solution and form a consistent system.",
+            "Correct! Parallel lines never cross, meaning they share zero points in common, resulting in an inconsistent system.",
+            "Coincident lines result in an infinite number of solutions.",
+            "Linear algebraic equations generate straight lines, not circular paths."
+        ]
+    },
+    {
+        q: "If two lines lie directly on top of each other, how many solutions exist and how are the equations classified?",
+        options: [
+            "One unique solution; independent system",
+            "Zero solutions; inconsistent system",
+            "Infinite solutions; dependent system",
+            "Two distinct solutions; quadratic system"
+        ],
+        answer: 2,
+        hint: "Every point that solves one equation automatically solves the other because they are the same line.",
+        expl: [
+            "A single unique solution occurs when lines intersect at a single point.",
+            "Zero solutions occur when lines are parallel and never meet.",
+            "Correct! When lines are coincident, they share every point in common, resulting in infinite solutions and a dependent system.",
+            "Linear equations cannot intersect at two distinct points."
+        ]
+    },
+    {
+        q: "What distinguishes a direct solution method from an iterative solution method for linear equations?",
+        options: [
+            "Direct methods arrive at a solution in a fixed number of steps; iterative methods use successive improvements from initial guesses.",
+            "Direct methods never experience round-off errors.",
+            "Iterative methods guarantee an answer in fewer steps than direct options.",
+            "Direct methods are only used for transcendental functions."
+        ],
+        answer: 0,
+        hint: "Think about fixed procedural steps vs. repeating a cycle to update an initial guess.",
+        expl: [
+            "Correct! Direct methods solve systems in a predefined number of steps, while iterative methods successively refine an initial guess.",
+            "Direct methods are still susceptible to floating-point round-off errors during calculation.",
+            "Iterative methods can require many cycles to converge, depending on the accuracy required.",
+            "Direct methods like Gauss-Jordan are designed for linear algebraic systems, not transcendental equations."
+        ]
+    },
+    {
+        q: "What are the three elementary row operations permitted in the Gauss-Jordan Elimination algorithm?",
+        options: [
+            "Swap rows, multiply a row by a non-zero scalar, add/subtract a scalar multiple of one row to another.",
+            "Square a row, invert a row, delete a row.",
+            "Take the derivative of a row, clear all entries, replace a row with a random vector.",
+            "Transpose rows, multiply rows together, divide a row by zero."
+        ],
+        answer: 0,
+        hint: "These operations alter the matrix rows without changing the underlying solution to the system.",
+        expl: [
+            "Correct! These are the three valid elementary row operations used to reduce a matrix to diagonal form.",
+            "Squaring or deleting rows changes the underlying system of equations, making it an invalid operation.",
+            "Calculus derivatives and randomized vectors are not part of elementary matrix row operations.",
+            "Multiplying rows together or dividing by zero are mathematically invalid matrix operations."
+        ]
+    },
+    {
+        q: "What specific form does a matrix transform into at the conclusion of successful Gauss-Jordan Elimination?",
+        options: [
+            "An upper triangular matrix only",
+            "A lower triangular matrix only",
+            "An equivalent diagonal or identity matrix form",
+            "A non-invertible zero matrix state"
+        ],
+        answer: 2,
+        hint: "It isolates each variable so that their coefficients form a clear diagonal line of 1s.",
+        expl: [
+            "Standard Gaussian elimination stops at an upper triangular form; Gauss-Jordan eliminates values above the diagonal as well.",
+            "Lower triangular conversion is not the goal of Gauss-Jordan reduction.",
+            "Correct! Gauss-Jordan reduction uses row operations to clear values above and below the diagonal, isolating the variables.",
+            "Reducing a valid system to an empty zero matrix indicates an error in the process."
+        ]
+    },
+    {
+        q: "What is the primary objective of LU Decomposition?",
+        options: [
+            "To factor a square matrix into one lower triangular and one upper triangular matrix.",
+            "To remove all non-linear transcendental elements from an equation.",
+            "To transform a system into an infinite series expansion.",
+            "To find the midpoints of interval boundaries automatically."
+        ],
+        answer: 0,
+        hint: "The product of these two factored triangular matrices equals the original matrix (A = LU).",
+        expl: [
+            "Correct! LU Decomposition factors a square matrix (A) into a lower triangular matrix (L) and an upper triangular matrix (U).",
+            "LU Decomposition is a linear algebra method and does not handle transcendental functions.",
+            "Series expansions are handled by Taylor/Maclaurin methods, not matrix decomposition.",
+            "Interval halving is a feature of root-finding methods like Bisection."
+        ]
+    },
+    {
+        q: "What names are given to the LU decomposition variations where (1) the diagonal elements of U are required to be one, or (2) the diagonal elements of L are required to be one?",
+        options: [
+            "(1) Jacobi's method, (2) Gauss-Seidel's method",
+            "(1) Crout's method, (2) Doolittle's method",
+            "(1) Bolzano's method, (2) Secant method",
+            "(1) Pointwise method, (2) Piecewise method"
+        ],
+        answer: 1,
+        hint: "Think of the names Crout and Doolittle.",
+        expl: [
+            "Jacobi and Gauss-Seidel are iterative methods, not direct triangular decomposition variants.",
+            "Correct! Crout's method fixes the diagonal of U to 1, while Doolittle's method fixes the diagonal of L to 1.",
+            "Bolzano (Bisection) and Secant are root-finding techniques for single non-linear equations.",
+            "Pointwise and piecewise describe approaches for solving partial differential equations."
+        ]
+    },
+    {
+        q: "What is an alternative name for the Jacobi iterative method?",
+        options: [
+            "Method of Successive Displacement",
+            "Method of Simultaneous Displacement",
+            "Liebmann Method",
+            "Internal-Halving Method"
+        ],
+        answer: 1,
+        hint: "It updates all variables at the same time at the end of the iteration step, rather than continuously.",
+        expl: [
+            "Method of Successive Displacement describes the update mechanism of the Gauss-Seidel method.",
+            "Correct! The Jacobi method is also known as the Method of Simultaneous Displacement because updates are applied together.",
+            "The Liebmann method is another name for the Gauss-Seidel approach.",
+            "The internal-halving method is an alternative name for Bisection."
+        ]
+    },
+    {
+        q: "What is an alternative name for the Gauss-Seidel iterative method?",
+        options: [
+            "Method of Simultaneous Displacement",
+            "Method of Successive Displacement or Liebmann Method",
+            "Bolzano Method",
+            "Crout Factorization Technique"
+        ],
+        answer: 1,
+        hint: "It uses new variable values immediately as soon as they are calculated within the current step.",
+        expl: [
+            "Simultaneous Displacement refers specifically to the Jacobi method.",
+            "Correct! Gauss-Seidel is known as the Method of Successive Displacement or the Liebmann Method due to its immediate updates.",
+            "The Bolzano method is another name for the Bisection root-finding routine.",
+            "Crout factorization is a direct matrix decomposition method, not an iterative one."
+        ]
+    },
+    {
+        q: "How do transcendental equations differ from standard polynomial equations?",
+        options: [
+            "They are limited strictly to integer exponents.",
+            "They involve non-algebraic functions like trigonometric, exponential, and logarithmic functions.",
+            "They can always be solved directly in a single step using basic arithmetic.",
+            "They are defined as systems that have no real or complex solutions."
+        ],
+        answer: 1,
+        hint: "Examples include equations like 3*sin(x) - e^(-x) = 0.",
+        expl: [
+            "Polynomial equations use standard algebraic variables raised to integer powers.",
+            "Correct! Transcendental equations contain non-algebraic operations like trigonometric, exponential, or logarithmic functions.",
+            "Transcendental equations typically require iterative numerical methods because analytical solutions are rare.",
+            "Transcendental equations often have real roots, sometimes an infinite number of them."
+        ]
+    },
+    {
+        q: "On what mathematical theorem is the Bisection (Bolzano) root-finding method based?",
+        options: [
+            "The Fundamental Theorem of Linear Algebra",
+            "The Intermediate Value Theorem",
+            "The Divergence Theorem",
+            "The Spectral Decomposition Theorem"
+        ],
+        answer: 1,
+        hint: "If a continuous function changes sign over an interval (f(a)*f(b) < 0), it must cross zero at least once.",
+        expl: [
+            "The Fundamental Theorem of Linear Algebra deals with vector spaces, not root-finding intervals.",
+            "Correct! The Bisection method relies on the Intermediate Value Theorem to guarantee a root exists within a sign-changing interval.",
+            "The Divergence Theorem relates vector fields to surface integrals in calculus.",
+            "Spectral decomposition focuses on eigenvalues and eigenvectors of matrices."
+        ]
+    }
+];
+
+let currentIdx = 0;
+let userAnswers = new Array(quizData.length).fill(null);
+
+const progressText = document.getElementById("progress-text");
+const questionText = document.getElementById("question-text");
+const optionsContainer = document.getElementById("options-container");
+const hintPanel = document.getElementById("hint-panel");
+const feedbackPanel = document.getElementById("feedback-panel");
+const feedbackTitle = document.getElementById("feedback-title");
+const feedbackImg = document.getElementById("feedback-img");
+const explanationsContainer = document.getElementById("explanations-container");
+
+const btnPrev = document.getElementById("btn-prev");
+const btnNext = document.getElementById("btn-next");
+
+function loadQuestion() {
+    hintPanel.style.display = "none";
+    feedbackPanel.style.display = "none";
+    
+    const currentQuestion = quizData[currentIdx];
+    progressText.innerText = `${currentIdx + 1} / ${quizData.length}`;
+    questionText.innerText = `${currentIdx + 1}. ${currentQuestion.q}`;
+    
+    optionsContainer.innerHTML = "";
+    currentQuestion.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.innerText = opt;
+        btn.onclick = () => selectAndSubmitOption(idx);
+        optionsContainer.appendChild(btn);
+    });
+
+    btnPrev.disabled = currentIdx === 0;
+    btnNext.disabled = userAnswers[currentIdx] === null;
+    
+    if (userAnswers[currentIdx] !== null) {
+        showFeedback(userAnswers[currentIdx].selected);
+    }
+}
+
+function selectAndSubmitOption(idx) {
+    if (userAnswers[currentIdx] !== null) return; // Answer already processed
+    
+    userAnswers[currentIdx] = { selected: idx };
+    btnNext.disabled = false;
+    showFeedback(idx);
+}
+
+function toggleHint() {
+    if (hintPanel.style.display === "block") {
+        hintPanel.style.display = "none";
+    } else {
+        hintPanel.style.display = "block";
+        hintPanel.innerText = quizData[currentIdx].hint;
+    }
+}
+
+function showFeedback(selectedIdx) {
+    const currentQuestion = quizData[currentIdx];
+    const isCorrect = selectedIdx === currentQuestion.answer;
+
+    if (isCorrect) {
+        feedbackTitle.innerText = "Go Babyyyy";
+        feedbackImg.src = "https://cdn.corenexis.com/files/c/7975847720.png";
+        feedbackTitle.style.color = "#28a745";
+    } else {
+        feedbackTitle.innerText = "Don't worry about it, Babyyy";
+        feedbackImg.src = "https://cdn.corenexis.com/files/c/4452827720.png";
+        feedbackTitle.style.color = "#dc3545";
+    }
+
+    explanationsContainer.innerHTML = "<h4>Choice Breakdown:</h4>";
+    currentQuestion.options.forEach((opt, idx) => {
+        const div = document.createElement("div");
+        let prefix = `<strong>${String.fromCharCode(65 + idx)}.</strong> `;
+        if (idx === currentQuestion.answer) {
+            div.style.color = "#218838";
+            prefix += "[CORRECT] ";
+        } else if (idx === selectedIdx) {
+            div.style.color = "#c82333";
+            prefix += "[YOUR CHOICE] ";
+        }
+        div.innerHTML = prefix + currentQuestion.expl[idx];
+        explanationsContainer.appendChild(div);
+    });
+
+    // Disable options and style them
+    const buttons = optionsContainer.getElementsByClassName("option-btn");
+    for (let i = 0; i < buttons.length; i++) {
+        buttons[i].disabled = true;
+        if (i === currentQuestion.answer) {
+            buttons[i].style.borderColor = "#28a745";
+            buttons[i].style.background = "#d4edda";
+            buttons[i].style.color = "#155724";
+            buttons[i].style.fontWeight = "600";
+        }
+        if (i === selectedIdx && !isCorrect) {
+            buttons[i].style.borderColor = "#dc3545";
+            buttons[i].style.background = "#f8d7da";
+            buttons[i].style.color = "#721c24";
+        }
+    }
+
+    feedbackPanel.style.display = "block";
+    feedbackPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function navigate(direction) {
+    currentIdx += direction;
+    if (currentIdx < 0) currentIdx = 0;
+    if (currentIdx >= quizData.length) currentIdx = quizData.length - 1;
+    loadQuestion();
+}
+
+// Initialize Quiz
+loadQuestion();
+</script>
+
+</body>
+</html>
